@@ -1,6 +1,20 @@
 <template>
-  <div class="p-4">
-    <BasicTable @register="registerTable">
+  <div class="flex p-4 repair-list">
+    <div class="mr-3 w-1/5 min-w-[200px]">
+      <BasicTree
+        title="组织机构"
+        :tree-data="treeData"
+        :field-names="{ title: 'name', key: 'id', children: 'children' }"
+        :default-expand-all="true"
+        :selected-keys="selectedKeys"
+        search
+        ref="BasicTreeRef"
+        @select="onTreeSelect"
+      />
+    </div>
+
+    <div class="flex-1">
+      <BasicTable @register="registerTable">
       <template #toolbar>
         <!--        <a-button type="primary" @click="handleCreate"> 添加 </a-button>-->
         <!--        <Tooltip title="导出所有数据" class="export-icon">-->
@@ -32,30 +46,50 @@
         </template>
       </template>
     </BasicTable>
+    </div>
 
     <FormDrawer @register="registerDrawer" @success="handleSuccess" />
   </div>
 </template>
 
 <script lang="ts" setup>
+  import { ref, onMounted, unref } from 'vue';
   import { Tooltip, Tag } from 'ant-design-vue';
   import { UploadOutlined } from '@ant-design/icons-vue';
   import { BasicTable, useTable, TableAction } from '@/components/Table';
+  import { BasicTree } from '@/components/Tree';
   import { useDrawer } from '@/components/Drawer';
   import FormDrawer from './FormDrawer.vue';
-  import { columns } from './data';
+  import { columns, searchFormSchema } from './data';
   import { repairPage } from '@/api/Page/repair';
+  import { orgList } from '@/api/sys/org';
+  import { three } from '@/utils/three';
+
+  const treeData = ref<any[]>([]);
+  const selectedKeys = ref<string[]>([]);
+  const currentOrgId = ref<string | undefined>(undefined);
+  const BasicTreeRef = ref<any>(null);
 
   const [registerDrawer, { openDrawer }] = useDrawer();
 
   const [registerTable, { reload }] = useTable({
     title: '维修列表',
-    api: repairPage,
+    api: (params) => {
+      if (!currentOrgId.value) {
+        return Promise.resolve({ records: [], total: 0 });
+      }
+      return repairPage({ ...params, orgId: currentOrgId.value });
+    },
     columns,
     isTreeTable: false,
     pagination: true,
     striped: true,
-    useSearchForm: false,
+    useSearchForm: true,
+    formConfig: {
+      labelWidth: 80,
+      schemas: searchFormSchema,
+      autoSubmitOnEnter: true,
+    },
     showTableSetting: true,
     bordered: true,
     showIndexColumn: false,
@@ -91,6 +125,41 @@
   //   // 演示默认展开所有表项
   //   nextTick(expandAll);
   // }
+
+  onMounted(() => {
+    handleOrgList();
+  });
+
+  const handleOrgList = async () => {
+    const res = await orgList({});
+    const data = three(res);
+    treeData.value = data;
+    if (data.length > 0) {
+      let targetNode = data[0] as any;
+      while (targetNode?.children?.length > 0) {
+        targetNode = targetNode.children[0];
+      }
+      selectedKeys.value = [targetNode?.id];
+      currentOrgId.value = targetNode?.id;
+    }
+    await reload();
+    unref(BasicTreeRef)?.expandAll(true);
+  };
+
+  function onTreeSelect(keys: string[]) {
+    selectedKeys.value = keys;
+    currentOrgId.value = keys[0];
+    reload();
+  }
 </script>
 
-<style></style>
+<style scoped lang="less">
+  .repair-list {
+    :deep .ant-tree {
+      padding: 10px;
+    }
+    .vben-basic-table {
+      padding: 0;
+    }
+  }
+</style>

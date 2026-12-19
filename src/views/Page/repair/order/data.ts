@@ -4,27 +4,43 @@ import { repairList } from '@/api/Page/repair';
 export const columns: BasicColumn[] = [
   { title: '用户名', dataIndex: 'userName' },
   { title: '联系电话', dataIndex: 'userPhone' },
+  {
+    title: '所属小区',
+    dataIndex: 'communityName',
+    width: 140,
+    customRender: ({ text }) => text || '-',
+  },
   { title: '维修类型', dataIndex: 'categoryName' },
 ];
 
 export const searchFormSchema: FormSchema[] = [
   {
-    field: 'contactPhone',
+    field: 'userName',
+    label: '用户姓名',
+    component: 'Input',
+    colProps: { span: 6 },
+  },
+  {
+    field: 'userPhone',
     label: '联系电话',
     component: 'Input',
     colProps: { span: 6 },
   },
   {
-    field: 'difficultyType',
-    label: '困难类型',
+    field: 'status',
+    label: '工单状态',
     component: 'Select',
     colProps: { span: 6 },
     componentProps: {
-      placeholder: '请选择困难类型',
+      placeholder: '请选择工单状态',
+      allowClear: true,
       options: [
-        { label: '家庭困难', value: '1' },
-        { label: '工作压力', value: '2' },
-        { label: '其他', value: '9' },
+        { label: '待受理', value: 0 },
+        { label: '已受理', value: 1 },
+        { label: '处理中', value: 2 },
+        { label: '已完成', value: 3 },
+        { label: '已取消', value: 4 },
+        { label: '已评价', value: 5 },
       ],
     },
   },

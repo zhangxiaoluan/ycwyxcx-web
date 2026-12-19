@@ -6,6 +6,24 @@ export const columns: BasicColumn[] = [
   { title: '登录账号', dataIndex: 'loginName' },
   { title: '手机号', dataIndex: 'cellphone' },
   {
+    title: '所属小区',
+    dataIndex: 'communityName',
+    width: 140,
+    customRender: ({ text }) => text || '未绑定',
+  },
+  {
+    title: '楼栋',
+    dataIndex: 'buildingName',
+    width: 100,
+    customRender: ({ text }) => text || '-',
+  },
+  {
+    title: '房间号',
+    dataIndex: 'roomNumber',
+    width: 100,
+    customRender: ({ text }) => text || '-',
+  },
+  {
     title: '人员类型',
     dataIndex: 'personnelType',
     customRender: ({ record }) => {

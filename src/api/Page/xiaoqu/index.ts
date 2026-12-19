@@ -25,6 +25,25 @@ enum Api {
 
   // 人员管理
   communityUserPage = `/property/community-user/page`,
+
+  // 家庭成员管理
+  familyMemberPage = `/property/family-member/page`,
+
+  // 启用中的小区（下拉数据源）
+  enabledCommunities = `/property/community/enabled`,
+
+  // 小区级业务配置
+  communityConfigList = `/property/community-config/list`,
+  communityConfigSave = `/property/community-config/save`,
+  communityConfigDel = `/property/community-config/delete`,
+
+  // 房屋全景（楼栋卡片 + 房间网格）
+  houseGridBuildings = `/property/house-grid/building`,
+  houseGridRooms = `/property/house-grid/room`,
+
+  // 临时车辆登记
+  vehiclePage = `/property/vehicle/page`,
+  vehicleLeave = `/property/vehicle/leave`,
 }
 
 // 列表
@@ -97,12 +116,78 @@ export function bindingAudit(params) {
 }
 
 export function bindingUnbind(params) {
+  // 后端 remark 用 @RequestParam 接收，只能从 URL 查询参数传，放请求体里收不到
+  const query = params.remark ? `?remark=${encodeURIComponent(params.remark)}` : '';
   return defHttp.post(
-    { url: Api.bindingUnbind + '/' + params.bindingId, params },
+    { url: Api.bindingUnbind + '/' + params.bindingId + query, params },
     { errorMessageMode: 'message' },
   );
 }
 
 export function communityUserPage(params) {
-  return defHttp.post({ url: Api.communityUserPage, params: params }, { errorMessageMode: 'message' });
+  const { current, ...rest } = params || {};
+  return defHttp.post(
+    { url: Api.communityUserPage, params: { ...rest, page: current || 1 } },
+    { errorMessageMode: 'message' },
+  );
+}
+
+export function familyMemberPage(params) {
+  const { current, ...rest } = params || {};
+  return defHttp.post({ url: Api.familyMemberPage, params: { ...rest, page: current || 1 } }, { errorMessageMode: 'message' });
+}
+
+// 启用中的小区列表（用于下拉选择）
+export function enabledCommunities() {
+  return defHttp.get({ url: Api.enabledCommunities }, { errorMessageMode: 'message' });
+}
+
+// 小区配置列表
+export function communityConfigList(params) {
+  return defHttp.post({ url: Api.communityConfigList, params: params }, { errorMessageMode: 'message' });
+}
+
+// 保存小区配置（community_id + config_key 存在即更新）
+export function communityConfigSave(params) {
+  return defHttp.post({ url: Api.communityConfigSave, params: params }, { errorMessageMode: 'message' });
+}
+
+// 删除小区配置
+export function communityConfigDel(id) {
+  return defHttp.post({ url: Api.communityConfigDel + '/' + id }, { errorMessageMode: 'message' });
+}
+
+// 房屋全景：楼栋卡片（含户数与入住统计）
+export function houseGridBuildings(communityId) {
+  return defHttp.get(
+    { url: Api.houseGridBuildings + '/' + communityId },
+    { errorMessageMode: 'message' },
+  );
+}
+
+// 房屋全景：房间网格（含绑定住户）
+export function houseGridRooms(buildingId) {
+  return defHttp.get({ url: Api.houseGridRooms + '/' + buildingId }, { errorMessageMode: 'message' });
+}
+
+// 临时车辆登记分页
+export function vehiclePage(params) {
+  const { current, ...rest } = params || {};
+  return defHttp.post(
+    { url: Api.vehiclePage, params: { ...rest, page: current || 1 } },
+    { errorMessageMode: 'message' },
+  );
+}
+
+// 临时车辆标记离场
+export function vehicleLeave(id) {
+  return defHttp.post({ url: Api.vehicleLeave + '/' + id }, { errorMessageMode: 'message' });
+}
+
+// 小区车辆登记二维码（返回 data:image/png;base64,...）
+export function vehicleQrcode(communityId) {
+  return defHttp.get(
+    { url: '/property/vehicle/qrcode', params: { communityId } },
+    { errorMessageMode: 'message' },
+  );
 }

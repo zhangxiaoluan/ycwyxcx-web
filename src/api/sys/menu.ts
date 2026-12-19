@@ -3,7 +3,8 @@ import { getMenuListResultModel } from './model/menuModel';
 import { ErrorMessageMode } from '#/axios';
 
 enum Api {
-  GetMenuList = '/system/menu/front-result',
+  // 按当前登录管理员的角色过滤菜单（需先配置 t_system_role_menu + 管理员绑定角色）
+  GetMenuList = '/system/menu/user-menu',
   MenuCommonApi = '/system/menu/common',
   MenuApi = '/system/menu',
 }

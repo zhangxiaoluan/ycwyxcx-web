@@ -72,7 +72,13 @@ export function createRr(params) {
 
 // 列表
 export function productList(params) {
-  return defHttp.post({ url: Api.productList, params: params }, { errorMessageMode: 'message' });
+  const { current, size, ...rest } = params || {};
+  const page = current || 1;
+  const pageSize = size || 20;
+  return defHttp.post(
+    { url: `${Api.productList}?current=${page}&size=${pageSize}`, params: rest },
+    { errorMessageMode: 'message' },
+  );
 }
 
 export function productDel(id) {

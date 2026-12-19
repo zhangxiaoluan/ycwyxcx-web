@@ -29,9 +29,23 @@ export const columns: BasicColumn[] = [
 
 export const formSchema: FormSchema[] = [
   {
+    field: 'status',
+    label: '审核结果',
+    component: 'RadioGroup',
+    defaultValue: '2',
+    componentProps: {
+      options: [
+        { label: '通过', value: '2' },
+        { label: '拒绝', value: '3' },
+      ],
+    },
+    colProps: { span: 24 },
+  },
+  {
     field: 'auditRemark',
     label: '审核备注',
     component: 'InputTextArea',
+    componentProps: { placeholder: '拒绝时请填写拒绝原因' },
     colProps: { span: 24 },
   },
   {

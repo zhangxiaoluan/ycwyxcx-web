@@ -137,11 +137,11 @@
     return Number(record?.status);
   }
   function statusLabel(record: Recordable | null) {
-    const map: Record<number, string> = { 0: '待审核', 1: '审核通过', 2: '审核拒绝' };
+    const map: Record<number, string> = { 0: '待审核', 1: '审核通过', 2: '审核拒绝', 3: '已解除' };
     return map[statusValue(record)] || '未知';
   }
   function statusColor(record: Recordable | null) {
-    const map: Record<number, string> = { 0: 'orange', 1: 'green', 2: 'red' };
+    const map: Record<number, string> = { 0: 'orange', 1: 'green', 2: 'red', 3: 'default' };
     return map[statusValue(record)] || 'default';
   }
   function isPending(record: Recordable) {

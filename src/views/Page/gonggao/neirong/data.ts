@@ -4,12 +4,32 @@ import { RangePicker } from 'ant-design-vue';
 import dayjs, { Dayjs } from 'dayjs';
 import { Tinymce } from '@/components/Tinymce';
 import { categoryPage } from '@/api/Page/gonggao';
+import { enabledCommunities } from '@/api/Page/xiaoqu';
 
 export const columns: BasicColumn[] = [
   { title: '标题', dataIndex: 'title', fixed: 'left' },
+  {
+    title: '所属小区',
+    dataIndex: 'communityName',
+    width: 140,
+    customRender: ({ text }) => text || '全部小区',
+  },
   { title: '状态', dataIndex: 'status', width: 90 },
   { title: '优先级', dataIndex: 'priority', width: 90 },
   { title: '置顶', dataIndex: 'isTop', width: 80 },
+];
+
+export const searchFormSchema: FormSchema[] = [
+  {
+    field: 'title',
+    label: '标题',
+    component: 'Input',
+    colProps: { span: 8 },
+    componentProps: {
+      allowClear: true,
+      placeholder: '请输入标题关键字',
+    },
+  },
 ];
 
 export const formSchema: FormSchema[] = [
@@ -60,6 +80,22 @@ export const formSchema: FormSchema[] = [
       unCheckedValue: 0,
     },
     helpMessage: '开启后公告将显示在小程序首页"社区公告"',
+  },
+  {
+    field: 'communityId',
+    label: '所属小区',
+    component: 'ApiSelect',
+    required: false,
+    colProps: { span: 12 },
+    componentProps: {
+      api: enabledCommunities,
+      labelField: 'name',
+      valueField: 'id',
+      immediate: true,
+      allowClear: true,
+      placeholder: '不选则对全部小区发布',
+    },
+    helpMessage: '不选择小区时，公告对所有小区可见；选择后仅该小区的用户可见',
   },
   {
     field: 'time',

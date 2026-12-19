@@ -4,12 +4,19 @@ import { Switch } from 'ant-design-vue';
 import { h } from 'vue';
 import { useMessage } from '@/hooks/web/useMessage';
 import { communityStatus } from '@/api/Page/community';
+import { enabledCommunities } from '@/api/Page/xiaoqu';
 
 type CheckedType = boolean | string | number;
 export const columns: BasicColumn[] = [
   { title: '标题', dataIndex: 'title', fixed: 'left' },
   { title: '内容', dataIndex: 'content' },
   { title: '原因', dataIndex: 'reason' },
+  {
+    title: '所属小区',
+    dataIndex: 'communityName',
+    width: 140,
+    customRender: ({ text }) => text || '-',
+  },
   {
     title: '状态',
     dataIndex: 'status',
@@ -99,6 +106,23 @@ export const formSchema: FormSchema[] = [
       labelField: 'name',
       valueField: 'id',
       immediate: true,
+    },
+  },
+];
+
+export const searchFormSchema: FormSchema[] = [
+  {
+    field: 'communityId',
+    label: '所属小区',
+    component: 'ApiSelect',
+    colProps: { span: 8 },
+    componentProps: {
+      api: enabledCommunities,
+      labelField: 'name',
+      valueField: 'id',
+      immediate: true,
+      allowClear: true,
+      placeholder: '全部小区',
     },
   },
 ];

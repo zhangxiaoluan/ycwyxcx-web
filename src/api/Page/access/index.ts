@@ -7,6 +7,9 @@ enum Api {
   doorControl = `/access/door`,
   logPage = `/access/log/common`,
 
+  // 安保打卡记录
+  checkinPage = `/admin/security-checkin/page`,
+
   // 复用物业基础数据
   communityEnabled = `/property/community/enabled`,
   buildingByCommunity = `/property/building/community`,
@@ -54,4 +57,9 @@ export function buildingByCommunity(communityId: string) {
     { url: Api.buildingByCommunity + '/' + communityId },
     { errorMessageMode: 'message' },
   );
+}
+
+// 安保打卡记录分页
+export function checkinPage(params) {
+  return defHttp.get({ url: Api.checkinPage, params: params }, { errorMessageMode: 'message' });
 }

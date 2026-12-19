@@ -8,7 +8,8 @@ enum Api {
 
 // 列表
 export function repairPage(params) {
-  return defHttp.post({ url: Api.repairPage, params: params }, { errorMessageMode: 'message' });
+  const { current, ...rest } = params || {};
+  return defHttp.post({ url: Api.repairPage, params: { ...rest, page: current || 1 } }, { errorMessageMode: 'message' });
 }
 
 // 配单

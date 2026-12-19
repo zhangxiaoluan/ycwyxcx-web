@@ -33,6 +33,7 @@ export const searchFormSchema: FormSchema[] = [
         { label: '待审核', value: 0 },
         { label: '审核通过', value: 1 },
         { label: '审核拒绝', value: 2 },
+        { label: '已解除', value: 3 },
       ],
     },
   },

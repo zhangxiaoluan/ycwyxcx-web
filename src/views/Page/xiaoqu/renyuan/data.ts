@@ -74,6 +74,15 @@ export const columns: BasicColumn[] = [
     customRender: ({ text }) => text || '-',
   },
   {
+    title: '关系',
+    dataIndex: 'relationType',
+    width: 80,
+    customRender: ({ text }) => {
+      const map: Record<string, string> = { 1: '业主', 2: '家人', 3: '租客', 4: '其他' };
+      return map[String(text)] || '-';
+    },
+  },
+  {
     title: '注册时间',
     dataIndex: 'createdAt',
   },
