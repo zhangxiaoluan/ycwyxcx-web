@@ -13,7 +13,7 @@ export const columns: BasicColumn[] = [
   { title: '地址', dataIndex: 'address' },
   { title: '辖区', dataIndex: 'district' },
   { title: '开发商', dataIndex: 'developer' },
-  { title: '建筑面积', dataIndex: 'buildArea' },
+  { title: '建筑面积', dataIndex: 'buildArea', customRender: ({ text }) => text ?? '-' },
   { title: '建筑物总数', dataIndex: 'totalBuildings' },
   { title: '总计单位', dataIndex: 'totalUnits' },
   { title: '停车位', dataIndex: 'parkingSpaces' },

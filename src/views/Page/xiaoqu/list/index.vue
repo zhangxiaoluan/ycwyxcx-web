@@ -106,12 +106,13 @@
     handleOrgList();
   });
 
-  const handleOrgList = async () => {
+  const handleOrgList = async (keepSelection = false) => {
     const res = await orgList({});
     const data = three(res);
     treeData.value = data;
-    // 默认选中第一个节点
-    if (data.length > 0) {
+    // keepSelection：增删小区后刷新树时尽量保留当前选中节点；节点已不存在则回落默认第一个
+    const prevId = currentOrgId.value;
+    if (!(keepSelection && prevId && findNodeById(data, prevId)) && data.length > 0) {
       let targetNode = data[0] as any;
       while (targetNode?.children?.length > 0) {
         targetNode = targetNode.children[0];
@@ -122,6 +123,10 @@
     await reload();
     unref(BasicTreeRef)?.expandAll(true);
   };
+
+  function findNodeById(nodes: any[], id: any): boolean {
+    return nodes.some((n) => n.id === id || (n.children?.length > 0 && findNodeById(n.children, id)));
+  }
 
   function onTreeSelect(keys: string[]) {
     selectedKeys.value = keys;
@@ -139,8 +144,9 @@
 
   const handleDelete = (record: Recordable) => {
     xiaoquDel(record.id).then(() => {
-      reload();
-      createMessage.success('成功');
+      createMessage.success('删除成功');
+      // 刷新表格与左侧组织树（被删节点自动从树中消失）
+      handleOrgList(true);
     });
   };
 
@@ -149,7 +155,9 @@
   };
 
   function handleSuccess() {
-    reload();
+    createMessage.success('保存成功');
+    // 刷新表格与左侧组织树（新增的小区会作为树节点出现）
+    handleOrgList(true);
   }
 </script>
 

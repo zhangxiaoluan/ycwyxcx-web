@@ -11,7 +11,12 @@ export const columns: BasicColumn[] = [
   { title: '单元', dataIndex: 'unit' },
   { title: '楼层', dataIndex: 'floor' },
   { title: '户主', dataIndex: 'ownerName' },
-  { title: '户主电话', dataIndex: 'ownerPhone' },
+  {
+    title: '户主电话',
+    dataIndex: 'ownerPhone',
+    customRender: ({ text }) =>
+      text && String(text).length === 11 ? `${String(text).slice(0, 3)}****${String(text).slice(7)}` : text,
+  },
   { title: '描述', dataIndex: 'description' },
   {
     title: '状态',

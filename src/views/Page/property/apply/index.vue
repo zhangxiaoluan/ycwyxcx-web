@@ -147,7 +147,13 @@
   function isPending(record: Recordable) {
     return statusValue(record) === 0;
   }
-  function formatTime(value?: string) {
+  function formatTime(value?: string | any[]) {
+    // 兜底：后端个别未加 @JsonFormat 的字段会序列化成数组 [y,M,d,h,m,s]，逐位补零拼接
+    if (Array.isArray(value)) {
+      const [y, M, d, h, m, s] = value;
+      const p = (n: any) => String(n ?? 0).padStart(2, '0');
+      return `${y}-${p(M)}-${p(d)} ${p(h)}:${p(m)}:${p(s)}`;
+    }
     return value ? String(value).replace('T', ' ').substring(0, 19) : '-';
   }
 

@@ -3,7 +3,13 @@ import { BasicColumn, FormSchema } from '@/components/Table';
 // 状态/时间列由 index.vue 的 bodyCell 插槽渲染
 export const columns: BasicColumn[] = [
   { title: '申请人', dataIndex: 'applicantName', width: 110 },
-  { title: '手机号', dataIndex: 'applicantPhone', width: 130 },
+  {
+    title: '手机号',
+    dataIndex: 'applicantPhone',
+    width: 130,
+    customRender: ({ text }) =>
+      text && String(text).length === 11 ? `${String(text).slice(0, 3)}****${String(text).slice(7)}` : text,
+  },
   { title: '申请角色', dataIndex: 'appliedRoleName', width: 120 },
   { title: '申请说明', dataIndex: 'applicationReason', ellipsis: true },
   { title: '状态', dataIndex: 'status', key: 'status', width: 90 },

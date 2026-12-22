@@ -97,9 +97,24 @@ export const formSchema: FormSchema[] = [
     field: 'amount',
     label: '缴费金额(元)',
     component: 'InputNumber',
-    required: true,
     colProps: { span: 24 },
     componentProps: { min: 0, precision: 2, style: { width: '100%' } },
+    // 显式规则（优先于 required）：未填拒绝，0 元放行（免费/减免记录），负数拒绝
+    rules: [
+      {
+        required: true,
+        validator: async (_rule, value) => {
+          if (value === undefined || value === null) {
+            return Promise.reject('请输入缴费金额(元)');
+          }
+          if (value < 0) {
+            return Promise.reject('缴费金额不能为负数');
+          }
+          return Promise.resolve();
+        },
+        trigger: 'blur',
+      },
+    ],
   },
   {
     field: 'plateNumber',

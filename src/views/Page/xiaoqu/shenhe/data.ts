@@ -20,6 +20,8 @@ export const columns: BasicColumn[] = [
   {
     title: '电话',
     dataIndex: 'phone',
+    customRender: ({ text }) =>
+      text && String(text).length === 11 ? `${String(text).slice(0, 3)}****${String(text).slice(7)}` : text,
   },
   {
     title: '状态',
