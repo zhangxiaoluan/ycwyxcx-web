@@ -13,7 +13,6 @@ const REASON_MAP: Record<string, string> = {
 export const columns: BasicColumn[] = [
   { title: '所属小区', dataIndex: 'communityName', width: 130 },
   { title: '车牌号', dataIndex: 'plateNo', width: 110 },
-  { title: '姓名', dataIndex: 'visitorName', width: 90 },
   {
     title: '手机号',
     dataIndex: 'visitorPhone',
@@ -46,7 +45,6 @@ export const columns: BasicColumn[] = [
       h(Tag, { color: text === 1 ? 'green' : 'default' }, () => (text === 1 ? '在场' : '已离场')),
   },
   { title: '登记时间', dataIndex: 'createdAt', width: 150 },
-  { title: '预计离开', dataIndex: 'expectedLeaveTime', width: 150 },
   { title: '离场时间', dataIndex: 'leaveTime', width: 150 },
 ];
 
@@ -61,13 +59,6 @@ export const searchFormSchema: FormSchema[] = [
   {
     field: 'phone',
     label: '手机号',
-    component: 'Input',
-    colProps: { span: 6 },
-    componentProps: { allowClear: true },
-  },
-  {
-    field: 'name',
-    label: '姓名',
     component: 'Input',
     colProps: { span: 6 },
     componentProps: { allowClear: true },
