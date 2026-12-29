@@ -27,7 +27,11 @@
           <template v-if="currentCommunity">
             <span class="text-gray-300">/</span>
             <span
-              :class="level === 'room' ? 'cursor-pointer text-blue-500 hover:underline' : 'font-medium text-gray-900'"
+              :class="
+                level === 'room'
+                  ? 'cursor-pointer text-blue-500 hover:underline'
+                  : 'font-medium text-gray-900'
+              "
               @click="level === 'room' && backToCommunity()"
             >
               {{ currentCommunity.name }}
@@ -38,13 +42,18 @@
             <span class="font-medium text-gray-900">{{ currentBuilding.name }}栋</span>
           </template>
         </div>
-        <a-button v-if="level === 'room'" size="small" @click="backToCommunity"> 返回楼栋 </a-button>
+        <a-button v-if="level === 'room'" size="small" @click="backToCommunity">
+          返回楼栋
+        </a-button>
       </div>
 
       <Spin :spinning="loading">
         <!-- 一级：小区卡片 -->
         <template v-if="level === 'community'">
-          <div v-if="communities.length" class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div
+            v-if="communities.length"
+            class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+          >
             <div
               v-for="c in communities"
               :key="c.id"
@@ -59,10 +68,17 @@
                 </div>
               </div>
               <div class="mt-3 flex items-center gap-4 text-sm">
-                <span><span class="text-xl font-bold text-blue-600">{{ c.totalBuildings ?? 0 }}</span>
-                  <span class="text-gray-400"> 栋</span></span>
-                <span><span class="text-xl font-bold text-blue-600">{{ c.totalUnits ?? 0 }}</span>
-                  <span class="text-gray-400"> 户</span></span>
+                <span
+                  ><span class="text-xl font-bold text-blue-600">{{ c.totalBuildings ?? 0 }}</span>
+                  <span class="text-gray-400"> 栋</span></span
+                >
+                <span
+                  ><span class="text-xl font-bold text-blue-600">{{ c.totalUnits ?? 0 }}</span>
+                  <span class="text-gray-400"> 户</span></span
+                >
+              </div>
+              <div class="mt-1 text-xs text-gray-500">
+                已入住 <b class="text-green-600">{{ c.boundUnits ?? 0 }}</b> 户
               </div>
               <div class="mt-2 truncate text-xs text-gray-400">
                 物业：{{ c.propertyCompany || '-' }}
@@ -75,11 +91,14 @@
         <!-- 二级：楼栋卡片 -->
         <template v-else-if="level === 'building'">
           <div class="mb-4 rounded-md bg-blue-50 px-4 py-3 text-sm text-gray-600">
-            共 <b>{{ buildings.length }}</b> 栋 ·
-            <b>{{ totalRooms }}</b> 户 · 已入住 <b class="text-green-600">{{ totalBound }}</b> 户 ·
-            入住率 <b class="text-green-600">{{ totalOccupancy }}%</b>
+            共 <b>{{ buildings.length }}</b> 栋 · <b>{{ totalRooms }}</b> 户 · 已入住
+            <b class="text-green-600">{{ totalBound }}</b> 户 · 入住率
+            <b class="text-green-600">{{ totalOccupancy }}%</b>
           </div>
-          <div v-if="buildings.length" class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+          <div
+            v-if="buildings.length"
+            class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6"
+          >
             <div
               v-for="b in buildings"
               :key="b.buildingId"
@@ -104,7 +123,8 @@
                 :stroke-color="{ from: '#8fd68f', to: '#52c41a' }"
               />
               <div class="text-xs text-gray-400">
-                {{ b.unitCount || '-' }} 单元 · {{ b.floorCount || '-' }} 层 · {{ b.buildingType || '住宅' }}
+                {{ b.unitCount || '-' }} 单元 · {{ b.floorCount || '-' }} 层 ·
+                {{ b.buildingType || '住宅' }}
               </div>
             </div>
           </div>
@@ -115,7 +135,8 @@
         <template v-else>
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div class="text-sm text-gray-600">
-              共 <b>{{ rooms.length }}</b> 户 · 已入住 <b class="text-green-600">{{ roomBoundCount }}</b> 户
+              共 <b>{{ rooms.length }}</b> 户 · 已入住
+              <b class="text-green-600">{{ roomBoundCount }}</b> 户
               <template v-if="keyword">
                 · 命中 <b class="text-blue-600">{{ hitCount }}</b> 户
               </template>
@@ -135,23 +156,68 @@
             </div>
           </div>
 
-          <div v-if="rooms.length" class="space-y-5">
-            <div v-for="group in unitGroups" :key="group.unit">
-              <div class="mb-2 flex items-center gap-2">
-                <span class="inline-block h-4 w-1 rounded bg-blue-400"></span>
-                <span class="text-sm font-medium">{{ group.unit === '0' ? '未分单元' : group.unit + ' 单元' }}</span>
-              </div>
-              <div class="space-y-1.5">
-                <div v-for="row in group.floors" :key="row.floor" class="flex items-center gap-1.5">
-                  <div class="w-10 shrink-0 text-right text-xs text-gray-400">{{ row.floor }}F</div>
-                  <Tooltip v-for="r in row.rooms" :key="r.roomId" :title="cellTooltip(r)">
-                    <div class="room-cell" :class="cellClass(r)" @click="showRoom(r)">
-                      {{ r.roomNumber }}
+          <div class="unit-tabs mb-4">
+            <div
+              class="unit-tab"
+              :class="{ active: selectedUnit === 'ALL' }"
+              @click="selectedUnit = 'ALL'"
+            >
+              <span>全部单元</span>
+              <span class="tab-sub">共 {{ unitGroups.length }} 个</span>
+            </div>
+            <div
+              v-for="group in unitGroups"
+              :key="group.unit"
+              class="unit-tab"
+              :class="{ active: selectedUnit === group.unit }"
+              @click="selectedUnit = group.unit"
+            >
+              <span>{{ unitLabel(group.unit) }}</span>
+              <span class="tab-sub" :class="{ 'active-sub': selectedUnit === group.unit }">
+                {{ group.bound }}/{{ group.total }}
+              </span>
+            </div>
+          </div>
+
+          <div v-if="rooms.length">
+            <div v-if="visibleUnitGroups.length" class="unit-grid">
+              <div v-for="group in visibleUnitGroups" :key="group.unit" class="unit-card">
+                <div class="unit-card-header">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-block h-4 w-1 rounded bg-blue-500"></span>
+                    <span class="text-sm font-semibold text-gray-800">{{
+                      unitLabel(group.unit)
+                    }}</span>
+                  </div>
+                  <div class="text-xs text-gray-500">
+                    <template v-if="keyword.trim()">
+                      命中 <b class="text-blue-600">{{ group.hit }}</b> / {{ group.total }} 户
+                    </template>
+                    <template v-else>
+                      共 {{ group.total }} 户 · 已入住
+                      <b class="text-green-600">{{ group.bound }}</b>
+                    </template>
+                  </div>
+                </div>
+                <div class="unit-card-body">
+                  <div v-for="row in group.floors" :key="row.floor" class="floor-row">
+                    <div class="floor-label">{{ row.floor }}F</div>
+                    <div class="room-cells">
+                      <Tooltip v-for="r in row.rooms" :key="r.roomId" :title="cellTooltip(r)">
+                        <div class="room-cell" :class="cellClass(r)" @click="showRoom(r)">
+                          {{ r.roomNumber }}
+                        </div>
+                      </Tooltip>
                     </div>
-                  </Tooltip>
+                  </div>
                 </div>
               </div>
             </div>
+            <Empty
+              v-else
+              :image="Empty.PRESENTED_IMAGE_SIMPLE"
+              :description="keyword.trim() ? '未找到匹配的房间' : '暂无单元数据'"
+            />
           </div>
           <Empty v-else :image="Empty.PRESENTED_IMAGE_SIMPLE" description="该楼栋暂无房间" />
         </template>
@@ -160,49 +226,60 @@
 
     <!-- 房间详情弹窗（放在根节点内部：多根节点会导致 Transition 无法转场、页面白屏） -->
     <Modal v-model:open="roomModalOpen" :title="modalTitle" :footer="null" width="600px">
-    <div v-if="currentRoom" class="text-sm">
-      <div class="grid grid-cols-3 gap-x-4 gap-y-3">
-        <div><span class="text-gray-400">房间号：</span>{{ currentRoom.roomNumber }}</div>
-        <div><span class="text-gray-400">单元：</span>{{ currentRoom.unit || '-' }}</div>
-        <div><span class="text-gray-400">楼层：</span>{{ currentRoom.floor ?? '-' }}</div>
-        <div><span class="text-gray-400">户型：</span>{{ currentRoom.roomType || '-' }}</div>
-        <div><span class="text-gray-400">面积：</span>{{ currentRoom.area ? currentRoom.area + '㎡' : '-' }}</div>
-        <div><span class="text-gray-400">朝向：</span>{{ currentRoom.orientation || '-' }}</div>
-        <div><span class="text-gray-400">状态：</span>{{ roomStatusText(currentRoom.status) }}</div>
-        <div class="col-span-2">
-          <span class="text-gray-400">登记业主：</span>{{ currentRoom.ownerName || '-' }}
-          {{ currentRoom.ownerPhone ? '（' + currentRoom.ownerPhone + '）' : '' }}
+      <div v-if="currentRoom" class="text-sm">
+        <div class="grid grid-cols-3 gap-x-4 gap-y-3">
+          <div><span class="text-gray-400">房间号：</span>{{ currentRoom.roomNumber }}</div>
+          <div><span class="text-gray-400">单元：</span>{{ currentRoom.unit || '-' }}</div>
+          <div><span class="text-gray-400">楼层：</span>{{ currentRoom.floor ?? '-' }}</div>
+          <div><span class="text-gray-400">户型：</span>{{ currentRoom.roomType || '-' }}</div>
+          <div
+            ><span class="text-gray-400">面积：</span
+            >{{ currentRoom.area ? currentRoom.area + '㎡' : '-' }}</div
+          >
+          <div><span class="text-gray-400">朝向：</span>{{ currentRoom.orientation || '-' }}</div>
+          <div
+            ><span class="text-gray-400">状态：</span>{{ roomStatusText(currentRoom.status) }}</div
+          >
+          <div class="col-span-2">
+            <span class="text-gray-400">登记业主：</span>{{ currentRoom.ownerName || '-' }}
+            {{ currentRoom.ownerPhone ? '（' + currentRoom.ownerPhone + '）' : '' }}
+          </div>
         </div>
-      </div>
 
-      <div class="mt-4 mb-2 flex items-center gap-2">
-        <span class="inline-block h-4 w-1 rounded bg-green-500"></span>
-        <span class="font-medium">绑定住户（{{ (currentRoom.boundUsers || []).length }}）</span>
+        <div class="mt-4 mb-2 flex items-center gap-2">
+          <span class="inline-block h-4 w-1 rounded bg-green-500"></span>
+          <span class="font-medium">绑定住户（{{ (currentRoom.boundUsers || []).length }}）</span>
+        </div>
+        <table v-if="(currentRoom.boundUsers || []).length" class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-gray-200 text-gray-400">
+              <th class="py-1.5 font-normal">姓名</th>
+              <th class="py-1.5 font-normal">电话</th>
+              <th class="py-1.5 font-normal">关系</th>
+              <th class="py-1.5 font-normal">绑定时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="u in currentRoom.boundUsers"
+              :key="u.bindingId"
+              class="border-b border-gray-100"
+            >
+              <td class="py-1.5">{{ u.realName || '-' }}</td>
+              <td class="py-1.5">{{ u.phone || '-' }}</td>
+              <td class="py-1.5">
+                <span :class="u.relationType === 1 ? 'text-blue-600' : 'text-gray-600'">
+                  {{ relationText(u.relationType) }}
+                </span>
+              </td>
+              <td class="py-1.5 text-gray-500">{{ u.bindingTime || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-else class="rounded-md bg-gray-50 py-3 text-center text-gray-400"
+          >该房间暂无绑定住户</div
+        >
       </div>
-      <table v-if="(currentRoom.boundUsers || []).length" class="w-full text-left text-sm">
-        <thead>
-          <tr class="border-b border-gray-200 text-gray-400">
-            <th class="py-1.5 font-normal">姓名</th>
-            <th class="py-1.5 font-normal">电话</th>
-            <th class="py-1.5 font-normal">关系</th>
-            <th class="py-1.5 font-normal">绑定时间</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="u in currentRoom.boundUsers" :key="u.bindingId" class="border-b border-gray-100">
-            <td class="py-1.5">{{ u.realName || '-' }}</td>
-            <td class="py-1.5">{{ u.phone || '-' }}</td>
-            <td class="py-1.5">
-              <span :class="u.relationType === 1 ? 'text-blue-600' : 'text-gray-600'">
-                {{ relationText(u.relationType) }}
-              </span>
-            </td>
-            <td class="py-1.5 text-gray-500">{{ u.bindingTime || '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-else class="rounded-md bg-gray-50 py-3 text-center text-gray-400">该房间暂无绑定住户</div>
-    </div>
     </Modal>
   </div>
 </template>
@@ -213,7 +290,7 @@
   import { BasicTree } from '@/components/Tree';
   import { orgList } from '@/api/sys/org';
   import { three } from '@/utils/three';
-  import { xiaoquPage, houseGridBuildings, houseGridRooms } from '@/api/Page/xiaoqu';
+  import { houseGridCommunities, houseGridBuildings, houseGridRooms } from '@/api/Page/xiaoqu';
 
   type Level = 'community' | 'building' | 'room';
 
@@ -238,6 +315,7 @@
 
   // 搜索与详情
   const keyword = ref('');
+  const selectedUnit = ref<string>('ALL');
   const roomModalOpen = ref(false);
   const currentRoom = ref<any>(null);
 
@@ -246,7 +324,9 @@
   const totalOccupancy = computed(() =>
     totalRooms.value ? Math.round((totalBound.value / totalRooms.value) * 100) : 0,
   );
-  const roomBoundCount = computed(() => rooms.value.filter((r) => (r.boundCount || 0) > 0).length);
+  const roomBoundCount = computed(
+    () => rooms.value.filter((r) => r.status !== 0 && (r.boundCount || 0) > 0).length,
+  );
 
   function occupancy(b: any) {
     return b.roomCount ? Math.round(((b.boundCount || 0) / b.roomCount) * 100) : 0;
@@ -265,9 +345,15 @@
     );
   }
 
-  const hitCount = computed(() => rooms.value.filter((r) => keyword.value.trim() && isMatch(r)).length);
+  const hitCount = computed(
+    () => rooms.value.filter((r) => keyword.value.trim() && isMatch(r)).length,
+  );
 
-  /** 按单元分组，单元内楼层倒序 */
+  function unitLabel(unit: string) {
+    return unit === '0' ? '未分单元' : `${unit} 单元`;
+  }
+
+  /** 按单元分组：楼层倒序（高楼层在上），同层房号按数字自然序排列，附带户数/已入住/命中统计 */
   const unitGroups = computed(() => {
     const groups = new Map<string, Map<number, any[]>>();
     rooms.value.forEach((r) => {
@@ -280,10 +366,37 @@
     });
     return [...groups.entries()]
       .sort((a, b) => String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true }))
-      .map(([unit, floors]) => ({
-        unit,
-        floors: [...floors.entries()].sort((a, b) => b[0] - a[0]).map(([floor, list]) => ({ floor, rooms: list })),
-      }));
+      .map(([unit, floors]) => {
+        const floorRows = [...floors.entries()]
+          .sort((a, b) => b[0] - a[0])
+          .map(([floor, list]) => ({
+            floor,
+            rooms: [...list].sort((x, y) =>
+              String(x.roomNumber || '').localeCompare(String(y.roomNumber || ''), undefined, {
+                numeric: true,
+              }),
+            ),
+          }));
+        const allRooms = floorRows.flatMap((f) => f.rooms);
+        const kw = keyword.value.trim();
+        return {
+          unit,
+          total: allRooms.length,
+          bound: allRooms.filter((r) => r.status !== 0 && (r.boundCount || 0) > 0).length,
+          hit: kw ? allRooms.filter(isMatch).length : 0,
+          floors: floorRows,
+        };
+      });
+  });
+
+  /** 横向卡片实际展示的单元：受顶部单元页签和搜索命中过滤 */
+  const visibleUnitGroups = computed(() => {
+    const kw = keyword.value.trim();
+    return unitGroups.value.filter((g) => {
+      if (selectedUnit.value !== 'ALL' && g.unit !== selectedUnit.value) return false;
+      if (kw && g.hit === 0) return false;
+      return true;
+    });
   });
 
   function cellClass(r: any) {
@@ -303,7 +416,9 @@
 
   function cellTooltip(r: any) {
     const users = (r.boundUsers || []).map((u: any) => u.realName || '').filter(Boolean);
-    const parts = [`${r.roomNumber}（${r.unit ? r.unit + '单元' : '未分单元'} ${r.floor ?? '-'}层）`];
+    const parts = [
+      `${r.roomNumber}（${r.unit ? r.unit + '单元' : '未分单元'} ${r.floor ?? '-'}层）`,
+    ];
     parts.push(`业主：${r.ownerName || '-'}`);
     if (users.length) {
       parts.push(`住户：${users.join('、')}`);
@@ -323,20 +438,17 @@
   }
 
   const modalTitle = computed(() =>
-    currentRoom.value ? `${currentBuilding.value?.name || ''}栋 · ${currentRoom.value.roomNumber}` : '房间详情',
+    currentRoom.value
+      ? `${currentBuilding.value?.name || ''}栋 · ${currentRoom.value.roomNumber}`
+      : '房间详情',
   );
 
   // ---------- 加载 ----------
 
   async function loadCommunities() {
-    if (!currentOrgId.value) {
-      communities.value = [];
-      return;
-    }
     loading.value = true;
     try {
-      const res = await xiaoquPage({ page: 1, size: 100, orgId: currentOrgId.value });
-      communities.value = res?.records || [];
+      communities.value = (await houseGridCommunities(currentOrgId.value)) || [];
     } finally {
       loading.value = false;
     }
@@ -356,6 +468,7 @@
   async function openBuilding(b: any) {
     currentBuilding.value = b;
     keyword.value = '';
+    selectedUnit.value = 'ALL';
     level.value = 'room';
     loading.value = true;
     try {
@@ -431,9 +544,113 @@
     }
   }
 
+  .unit-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .unit-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-size: 12px;
+    color: #4b5563;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+
+    &:hover {
+      border-color: #93c5fd;
+      color: #2563eb;
+    }
+
+    &.active {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
+    }
+  }
+
+  .tab-sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: #9ca3af;
+
+    &.active-sub {
+      color: #3b82f6;
+    }
+  }
+
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  .unit-card {
+    border: 1px solid #e8ecf2;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+
+    &:hover {
+      box-shadow: 0 4px 14px rgba(22, 119, 255, 0.08);
+    }
+  }
+
+  .unit-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f8faff;
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .unit-card-body {
+    padding: 10px 12px 12px;
+  }
+
+  .floor-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    & + & {
+      margin-top: 6px;
+    }
+  }
+
+  .floor-label {
+    width: 28px;
+    flex-shrink: 0;
+    text-align: right;
+    font-size: 12px;
+    color: #9ca3af;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .room-cells {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
   .room-cell {
-    min-width: 52px;
-    height: 34px;
+    width: 54px;
+    flex-shrink: 0;
+    height: 32px;
     padding: 0 6px;
     display: flex;
     align-items: center;

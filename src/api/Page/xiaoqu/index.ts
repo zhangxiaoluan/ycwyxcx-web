@@ -37,7 +37,8 @@ enum Api {
   communityConfigSave = `/property/community-config/save`,
   communityConfigDel = `/property/community-config/delete`,
 
-  // 房屋全景（楼栋卡片 + 房间网格）
+  // 房屋全景（小区卡片 + 楼栋卡片 + 房间网格）
+  houseGridCommunities = `/property/house-grid/community-cards`,
   houseGridBuildings = `/property/house-grid/building`,
   houseGridRooms = `/property/house-grid/room`,
 
@@ -105,10 +106,7 @@ export function buildingHouseDel(id) {
 }
 
 export function bindingList(params) {
-  return defHttp.post(
-    { url: Api.bindingList, params: params },
-    { errorMessageMode: 'message' },
-  );
+  return defHttp.post({ url: Api.bindingList, params: params }, { errorMessageMode: 'message' });
 }
 
 export function bindingAudit(params) {
@@ -134,7 +132,10 @@ export function communityUserPage(params) {
 
 export function familyMemberPage(params) {
   const { current, ...rest } = params || {};
-  return defHttp.post({ url: Api.familyMemberPage, params: { ...rest, page: current || 1 } }, { errorMessageMode: 'message' });
+  return defHttp.post(
+    { url: Api.familyMemberPage, params: { ...rest, page: current || 1 } },
+    { errorMessageMode: 'message' },
+  );
 }
 
 // 启用中的小区列表（用于下拉选择）
@@ -144,17 +145,29 @@ export function enabledCommunities() {
 
 // 小区配置列表
 export function communityConfigList(params) {
-  return defHttp.post({ url: Api.communityConfigList, params: params }, { errorMessageMode: 'message' });
+  return defHttp.post(
+    { url: Api.communityConfigList, params: params },
+    { errorMessageMode: 'message' },
+  );
 }
 
 // 保存小区配置（community_id + config_key 存在即更新）
 export function communityConfigSave(params) {
-  return defHttp.post({ url: Api.communityConfigSave, params: params }, { errorMessageMode: 'message' });
+  return defHttp.post(
+    { url: Api.communityConfigSave, params: params },
+    { errorMessageMode: 'message' },
+  );
 }
 
 // 删除小区配置
 export function communityConfigDel(id) {
   return defHttp.post({ url: Api.communityConfigDel + '/' + id }, { errorMessageMode: 'message' });
+}
+
+// 房屋全景：小区卡片（按真实楼栋/房间实时统计栋数、户数、已入住）
+export function houseGridCommunities(orgId?: string | number) {
+  const suffix = orgId !== undefined && orgId !== null && orgId !== '' ? '/' + orgId : '';
+  return defHttp.get({ url: Api.houseGridCommunities + suffix }, { errorMessageMode: 'message' });
 }
 
 // 房屋全景：楼栋卡片（含户数与入住统计）
@@ -167,7 +180,10 @@ export function houseGridBuildings(communityId) {
 
 // 房屋全景：房间网格（含绑定住户）
 export function houseGridRooms(buildingId) {
-  return defHttp.get({ url: Api.houseGridRooms + '/' + buildingId }, { errorMessageMode: 'message' });
+  return defHttp.get(
+    { url: Api.houseGridRooms + '/' + buildingId },
+    { errorMessageMode: 'message' },
+  );
 }
 
 // 临时车辆登记分页
