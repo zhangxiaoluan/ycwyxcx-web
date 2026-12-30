@@ -1,66 +1,21 @@
 <template>
   <div class="p-4">
-    <BasicTable @register="registerTable">
-      <template #toolbar>
-        <a-button type="primary" @click="handleCreate"> 添加 </a-button>
-        <Tooltip title="导出所有数据" class="export-icon">
-          <UploadOutlined :style="{ fontSize: '15pt' }" @click="handleExport" />
-        </Tooltip>
-      </template>
-
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'roles'">
-          <Tag
-            color="#0960BD"
-            v-for="(item, index) in record['roles']"
-            :key="index"
-            class="!mr-2 !mb-2"
-          >
-            {{ item.roleName }}
-          </Tag>
-        </template>
-
-        <template v-if="column.key === 'action'">
-          <TableAction
-            :actions="[
-              {
-                icon: 'clarity:note-edit-line',
-                label: '编辑',
-                onClick: handleEdit.bind(null, record),
-              },
-              {
-                icon: 'ant-design:sync-outlined',
-                label: '密码重置',
-                color: 'warning',
-                popConfirm: {
-                  title: '是否重置密码？',
-                  placement: 'left',
-                  confirm: restPas.bind(null, record),
-                },
-              },
-            ]"
-          />
-        </template>
-      </template>
-    </BasicTable>
-
-    <FormDrawer @register="registerDrawer" @success="handleSuccess" />
+    <BasicTable @register="registerTable" />
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { Tooltip, Tag, message } from 'ant-design-vue';
-  import { UploadOutlined } from '@ant-design/icons-vue';
-  import { BasicTable, useTable, TableAction } from '@/components/Table';
-  import { useDrawer } from '@/components/Drawer';
-  import FormDrawer from './FormDrawer.vue';
+  import { BasicTable, useTable } from '@/components/Table';
   import { columns } from './data';
   import { announcementPage } from '@/api/Page/gonggao';
 
-  const [registerDrawer, { openDrawer }] = useDrawer();
-
-  const [registerTable, { reload }] = useTable({
-    title: '内容列表',
+  /**
+   * 阅读统计：仅作公告数据展示。
+   * 历史遗留：此前该页误用了「管理员管理」的编辑抽屉与重置密码按钮（接口本就不存在，
+   * 且公告记录的 id 会被误当管理员 id 提交，存在误改管理员风险），现已移除这些操作入口。
+   */
+  const [registerTable] = useTable({
+    title: '阅读统计',
     api: announcementPage,
     columns,
     isTreeTable: false,
@@ -71,56 +26,7 @@
     bordered: true,
     showIndexColumn: false,
     canResize: false,
-    actionColumn: {
-      title: '操作',
-      dataIndex: 'action',
-      // slots: { customRender: 'action' },
-      fixed: 'right',
-    },
   });
-
-  // 新增
-  function handleCreate() {
-    openDrawer(true, {
-      isUpdate: false,
-    });
-  }
-
-  // 编辑
-  function handleEdit(record: Recordable) {
-    openDrawer(true, {
-      record,
-      isUpdate: true,
-    });
-  }
-
-  // 删除
-  // function handleDelete(record: Recordable) {
-  //   remove(record.id);
-  //   reload();
-  // }
-
-  // 重置密码
-  const restPas = (pas) => {
-    resetPasswd(pas.userId).then((res) => {
-      if (res) {
-        message.success('密码重置成功');
-      }
-    });
-  };
-
-  function handleExport() {
-    window.location.href = exportExcel();
-  }
-
-  function handleSuccess() {
-    reload();
-  }
-
-  // function onFetchSuccess() {
-  //   // 演示默认展开所有表项
-  //   nextTick(expandAll);
-  // }
 </script>
 
 <style></style>
