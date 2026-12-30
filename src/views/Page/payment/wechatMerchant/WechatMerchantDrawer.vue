@@ -27,7 +27,7 @@
       const recordId = ref<string>();
 
       const [registerForm, { resetFields, setFieldsValue, validate }] = useForm({
-        labelWidth: 120,
+        labelWidth: 130,
         schemas: formSchema,
         showActionButtonGroup: false,
         baseColProps: { span: 24 },

@@ -5,6 +5,15 @@ import { h } from 'vue';
 export const columns: BasicColumn[] = [
   { title: '商户名称', dataIndex: 'merchantName', width: 180 },
   { title: '商户号 mchid', dataIndex: 'mchid', width: 130 },
+  {
+    title: '验签模式',
+    dataIndex: 'wechatPayPublicKeyId',
+    width: 120,
+    customRender: ({ value }) =>
+      value
+        ? h(Tag, { color: 'green' }, () => '微信支付公钥')
+        : h(Tag, { color: 'orange' }, () => '平台证书'),
+  },
   { title: 'AppID', dataIndex: 'appid', width: 180 },
   {
     title: '启用分账',
@@ -81,6 +90,19 @@ export const formSchema: FormSchema[] = [
     helpMessage: '32位 APIv3 密钥；编辑时留空表示不修改原密钥',
   },
   {
+    field: 'wechatPayPublicKeyId',
+    label: '微信支付公钥ID',
+    component: 'Input',
+    helpMessage: 'PUB_KEY_ID_ 开头。新商户号微信只发微信支付公钥、不发平台证书，需填写此项启用公钥模式；老商户有平台证书可留空',
+  },
+  {
+    field: 'wechatPayPublicKey',
+    label: '微信支付公钥',
+    component: 'InputTextArea',
+    componentProps: { rows: 5, placeholder: '-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----' },
+    helpMessage: '商户平台 → API安全 → 微信支付公钥。与公钥ID成对填写；支付回调、查单与分账响应均使用它验签',
+  },
+  {
     field: 'profitSharing',
     label: '启用佣金分账',
     component: 'RadioButtonGroup',
@@ -91,7 +113,7 @@ export const formSchema: FormSchema[] = [
         { label: '分账给平台', value: 1 },
       ],
     },
-    helpMessage: '开启后需在物业商户平台开通「分账」功能，平台主商户号会自动绑定为接收方',
+    helpMessage: '开启前请先在物业商户平台开通「分账」，并在「分账 → 分账接收方管理」中手动添加平台商户号（类型选：商户号）',
   },
   {
     field: 'platformMchid',
@@ -105,7 +127,8 @@ export const formSchema: FormSchema[] = [
     component: 'InputNumber',
     defaultValue: 0,
     componentProps: { min: 0, max: 0.3, step: 0.005, precision: 4, style: { width: '100%' } },
-    helpMessage: '小数形式，如 0.01 表示抽成 1%。剩余资金自动解冻归物业商户号',
+    helpMessage:
+      '平台佣金 = 每笔缴费金额 × 此比例（填小数）。例：0.1 即 10% → 缴 1 元平台分 0.10 元、物业得 0.90 元；0.02 即 2% → 缴 1 元平台分 0.02 元。佣金不足 0.01 元的订单不分账、全额归物业；未分账部分自动解冻归物业商户号',
   },
   {
     field: 'status',

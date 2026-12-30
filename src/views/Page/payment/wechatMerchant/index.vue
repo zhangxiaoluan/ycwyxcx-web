@@ -14,7 +14,7 @@
                 icon: 'ant-design:api-outlined',
                 label: '测试连接',
                 popConfirm: {
-                  title: '使用当前证书和私钥向微信发起一次证书查询测试？',
+                  title: '向微信发起一次只读连接测试？（不下单、不扣款）',
                   placement: 'left',
                   confirm: handleTest.bind(null, record),
                 },
@@ -82,7 +82,7 @@
       title: '操作',
       dataIndex: 'action',
       fixed: 'right',
-      width: 380,
+      width: 460,
     },
   });
 
@@ -106,7 +106,7 @@
     const hide = message.loading('正在测试与微信支付的连通性...', 0);
     try {
       const tip = await testWechatMerchant(record.id);
-      message.success(typeof tip === 'string' && tip ? tip : '连接测试成功');
+      message.success(typeof tip === 'string' && tip ? tip : '连接测试成功', 8);
     } finally {
       hide();
     }
