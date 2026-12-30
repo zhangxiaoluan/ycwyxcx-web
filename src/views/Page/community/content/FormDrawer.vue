@@ -50,7 +50,7 @@
         ]);
 
         // 编辑时候传入ID
-        if (isUpdate.value) selfId.value = data.record.userId;
+        if (isUpdate.value) selfId.value = data.record.id;
 
         // 编辑传入数据
         if (unref(isUpdate)) {
@@ -64,10 +64,10 @@
             { field: 'passwd', dynamicDisabled: true, ifShow: false },
           ]);
 
-          // 设置表单的值
+          // 设置表单的值（roles 映射为角色ID数组，供「所属角色」ApiSelect 回显）
           await setFieldsValue({
             ...record,
-            // roles: record.roles.map((item) => String(item.id)),
+            roles: (record.roles || []).map((item) => item.id),
           });
         }
       });
@@ -80,7 +80,7 @@
           const values = await validate();
           setDrawerProps({ confirmLoading: true });
           unref(isUpdate)
-            ? await editUser({ userId: unref(selfId), ...values }).then(() => {
+            ? await editUser({ id: unref(selfId), ...values }).then(() => {
                 message.success('修改成功');
               })
             : await createAdmin(values).then(() => {

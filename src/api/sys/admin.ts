@@ -5,9 +5,9 @@ enum Api {
   adminCommon = `/system/admin/common`,
   admin = `/system/admin`,
   CREATE_ADMIN = `/system/admin/create-admin`,
-  resetPasswd = `/system/admin/rest-passwd`,
+  resetPasswd = `/system/admin/reset-passwd`,
   setPasswd = `/system/admin/update-passwd`,
-  editUser = `/system/admin/update-admin`,
+  editUser = `/system/admin`,
   noticeRead = `/notice/read`,
 }
 

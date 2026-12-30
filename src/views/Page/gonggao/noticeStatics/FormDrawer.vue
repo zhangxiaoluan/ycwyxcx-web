@@ -64,10 +64,10 @@
             { field: 'passwd', dynamicDisabled: true, ifShow: false },
           ]);
 
-          // 设置表单的值
+          // 设置表单的值（roles 映射为角色ID数组，供「所属角色」ApiSelect 回显）
           await setFieldsValue({
             ...record,
-            // roles: record.roles.map((item) => String(item.id)),
+            roles: (record.roles || []).map((item) => item.id),
           });
         }
       });

@@ -109,9 +109,9 @@
 
   // 重置密码
   const restPas = (pas) => {
-    resetPasswd(pas.userId).then((res) => {
+    resetPasswd(pas.id).then((res) => {
       if (res) {
-        message.success('密码重置成功');
+        message.success(typeof res === 'string' && res ? res : '密码重置成功');
       }
     });
   };
