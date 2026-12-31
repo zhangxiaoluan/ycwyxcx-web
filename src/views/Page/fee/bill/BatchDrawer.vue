@@ -27,7 +27,7 @@
           placeholder="请选择费用类型"
         />
       </a-form-item>
-      <a-form-item label="单价(元/㎡·月)" required helpMessage="住宅 0.8 为例：金额 = 面积 × 单价 × 月数">
+      <a-form-item label="单价(元/㎡·月)" required helpMessage="按月生成独立账单：每月金额 = 面积 × 单价（保留两位小数）。如 74.72㎡ × 0.8 = 每月 59.78 元，业主在手机端可按月缴费">
         <a-input-number v-model:value="unitPrice" :min="0.001" :precision="3" style="width: 100%" placeholder="如 0.8" />
       </a-form-item>
       <a-form-item label="计费周期" required>
@@ -46,14 +46,14 @@
 
     <a-alert
       v-if="items.length"
-      :message="`共 ${items.length} 间房：将生成 ${generatable} 笔待缴账单，跳过 ${items.length - generatable} 间，金额合计 ${totalAmount} 元`"
+      :message="`共 ${items.length} 间房：将生成 ${genMonthSum} 张按月独立账单（可生成 ${generatable} 间房，整间跳过 ${items.length - generatable} 间），金额合计 ${totalAmount} 元`"
       type="info"
       show-icon
       style="margin-bottom: 12px"
     />
     <a-alert
       v-if="items.length"
-      message="确认无误后点击下方「确认生成」入库；跳过的房间不会生成。"
+      message="每个生成月份各产生一条独立账单，手机端可按月缴费；已有账单（含已缴费）的月份会自动跳过不重复生成。"
       type="warning"
       show-icon
       style="margin-bottom: 12px"
@@ -71,7 +71,7 @@
 
     <div v-if="items.length" style="margin-top: 16px; text-align: right">
       <a-button type="primary" :loading="generating" :disabled="generatable === 0" @click="handleGenerate">
-        确认生成（{{ generatable }} 笔）
+        确认生成（共 {{ genMonthSum }} 张月账单）
       </a-button>
     </div>
   </BasicDrawer>
@@ -100,6 +100,7 @@
   const generating = ref(false);
   const items = ref<any[]>([]);
   const generatable = ref(0);
+  const genMonthSum = ref(0);
   const totalAmount = ref('0.00');
 
   const previewColumns = [
@@ -108,13 +109,25 @@
     { title: '房号', dataIndex: 'roomNumber', width: 90 },
     { title: '业主', dataIndex: 'ownerName', width: 90 },
     { title: '面积(㎡)', dataIndex: 'area', width: 80 },
-    { title: '月数', dataIndex: 'months', width: 60 },
-    { title: '应缴金额(元)', dataIndex: 'amount', width: 100 },
     {
-      title: '状态',
+      title: '每月金额(元)',
+      dataIndex: 'monthlyAmount',
+      width: 105,
+      customRender: ({ text, record }) =>
+        record.skipReason === '面积缺失' || !text ? '-' : Number(text).toFixed(2),
+    },
+    { title: '生成月数', dataIndex: 'months', width: 80 },
+    {
+      title: '生成合计(元)',
+      dataIndex: 'amount',
+      width: 105,
+      customRender: ({ text }) => Number(text || 0).toFixed(2),
+    },
+    {
+      title: '说明',
       dataIndex: 'skipReason',
-      customRender: ({ value, record }) =>
-        value || (Number(record.months) > 0 ? '将生成' : '-'),
+      customRender: ({ record }) =>
+        record.skipReason || record.skipDetail || `将生成 ${record.months} 张月账单`,
     },
   ];
 
@@ -125,6 +138,7 @@
     feeType.value = '物业费';
     items.value = [];
     generatable.value = 0;
+    genMonthSum.value = 0;
     totalAmount.value = '0.00';
 
     if (unref(communityId)) {
@@ -170,6 +184,7 @@
       items.value = list;
       const gen = list.filter((i) => !i.skipReason);
       generatable.value = gen.length;
+      genMonthSum.value = gen.reduce((acc, i) => acc + Number(i.months || 0), 0);
       const sum = gen.reduce((acc, i) => acc + Number(i.amount || 0), 0);
       totalAmount.value = sum.toFixed(2);
       if (!list.length) {
@@ -187,7 +202,7 @@
     try {
       const result = await batchGenerate(params);
       message.success(
-        `批量生成完成：生成 ${result.createdCount} 笔，跳过 ${result.skippedCount} 间，金额合计 ${result.totalAmount} 元`,
+        `批量生成完成：生成 ${result.createdCount} 张月账单，${result.skippedCount} 间房未生成，金额合计 ${result.totalAmount} 元`,
         6,
       );
       items.value = [];
