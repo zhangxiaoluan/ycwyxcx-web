@@ -2,6 +2,7 @@ import { BasicColumn, FormSchema } from '@/components/Table';
 import { Tag } from 'ant-design-vue';
 import { h } from 'vue';
 
+
 const STATUS_MAP: Record<number, { text: string; color: string }> = {
   0: { text: '待缴', color: 'orange' },
   1: { text: '已缴', color: 'green' },
@@ -79,14 +80,7 @@ export const searchFormSchema: FormSchema[] = [
 ];
 
 export const formSchema: FormSchema[] = [
-  {
-    field: 'roomNumber',
-    label: '房号',
-    component: 'Input',
-    required: true,
-    colProps: { span: 24 },
-    helpMessage: '需与房间档案中的房号完全一致，保存时自动匹配房间ID和业主',
-  },
+
   {
     field: 'ownerName',
     label: '业主姓名',

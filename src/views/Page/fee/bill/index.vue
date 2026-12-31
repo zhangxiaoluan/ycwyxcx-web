@@ -17,6 +17,7 @@
       <BasicTable @register="registerTable">
         <template #toolbar>
           <a-button type="primary" @click="handleCreate" :disabled="!currentOrgId">新增应收账单</a-button>
+          <a-button @click="handleBatch" :disabled="!currentOrgId">批量生成</a-button>
         </template>
 
         <template #bodyCell="{ column, record }">
@@ -57,6 +58,7 @@
       </BasicTable>
 
       <BillDrawer @register="registerDrawer" @success="handleSuccess" />
+      <BatchDrawer @register="registerBatchDrawer" @success="handleSuccess" />
     </div>
   </div>
 </template>
@@ -71,6 +73,7 @@
   import { orgList } from '@/api/sys/org';
   import { closeParent, three } from '@/utils/three';
   import BillDrawer from './BillDrawer.vue';
+  import BatchDrawer from './BatchDrawer.vue';
   import { columns, searchFormSchema } from './data';
 
   const treeData = ref<any[]>([]);
@@ -79,6 +82,7 @@
   const BasicTreeRef = ref<any>(null);
 
   const [registerDrawer, { openDrawer }] = useDrawer();
+  const [registerBatchDrawer, { openDrawer: openBatchDrawer }] = useDrawer();
 
   const [registerTable, { reload }] = useTable({
     title: '应收账单管理',
@@ -133,6 +137,10 @@
     selectedKeys.value = keys;
     currentOrgId.value = keys[0];
     reload();
+  }
+
+  function handleBatch() {
+    openBatchDrawer(true, { communityId: currentOrgId.value });
   }
 
   function handleCreate() {
