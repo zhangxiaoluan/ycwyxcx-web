@@ -19,7 +19,7 @@
       </template>
 
       <template #rightExtra v-if="getShowRedo || getShowQuick">
-        <SettingButton v-if="(getShowFold && getIsUnFold) || !getShowHeader" />
+        <SettingButton v-if="getShowSettingButton && ((getShowFold && getIsUnFold) || !getShowHeader)" />
         <TabRedo v-if="getShowRedo" />
         <TabContent isExtra :tabItem="$route" v-if="getShowQuick" />
         <FoldButton v-if="getShowFold" />
@@ -57,6 +57,7 @@
   import SettingButton from './components/SettingButton.vue';
   import { useHeaderSetting } from '@/hooks/setting/useHeaderSetting';
   import { useMenuSetting } from '@/hooks/setting/useMenuSetting';
+  import { useRootSetting } from '@/hooks/setting/useRootSetting';
 
   defineOptions({ name: 'MultipleTabs' });
 
@@ -82,6 +83,7 @@
 
   const { getShowMenu } = useMenuSetting();
   const { getShowHeader } = useHeaderSetting();
+  const { getShowSettingButton } = useRootSetting();
   const getIsUnFold = computed(() => !unref(getShowMenu) && !unref(getShowHeader));
 
   const getWrapClass = computed(() => {

@@ -17,11 +17,11 @@ import {
 
 // !更改后需要清除浏览器缓存
 const setting: ProjectConfig = {
-  // 是否显示配置按钮
-  showSettingButton: true,
+  // 是否显示配置按钮（固定关闭，隐藏主题/项目设置入口）
+  showSettingButton: false,
 
-  // 是否显示主题切换按钮
-  showDarkModeToggle: true,
+  // 是否显示主题切换按钮（固定关闭，固定使用白天浅色主题）
+  showDarkModeToggle: false,
 
   // “设置”按钮位置
   settingButtonPosition: SettingButtonPositionEnum.AUTO,

@@ -26,6 +26,10 @@ export function initAppConfigStore() {
   const appStore = useAppStore();
   let projCfg = Persistent.getLocal<ProjectConfig>(PROJ_CFG_KEY);
   projCfg = deepMerge(projectSetting, projCfg || {});
+  // 固定白天（浅色）主题，并隐藏设置与主题切换入口（强制覆盖浏览器 localStorage 里的历史缓存）
+  projCfg.showSettingButton = false;
+  projCfg.showDarkModeToggle = false;
+  appStore.setDarkMode(ThemeEnum.LIGHT);
   const darkMode = appStore.getDarkMode;
   const {
     colorWeak,

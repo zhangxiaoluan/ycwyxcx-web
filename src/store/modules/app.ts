@@ -13,10 +13,8 @@ import { store } from '@/store';
 import { ThemeEnum } from '@/enums/appEnum';
 import { APP_DARK_MODE_KEY, PROJ_CFG_KEY, API_ADDRESS } from '@/enums/cacheEnum';
 import { Persistent } from '@/utils/cache/persistent';
-import { darkMode } from '@/settings/designSetting';
 import { resetRouter } from '@/router';
 import { deepMerge } from '@/utils';
-import setting from '@/settings/projectSetting';
 
 interface AppState {
   darkMode?: ThemeEnum;
@@ -41,12 +39,11 @@ export const useAppStore = defineStore({
       return state.pageLoading;
     },
     getDarkMode(state): 'light' | 'dark' | string {
-      return (
-        state.darkMode ||
-        localStorage.getItem(APP_DARK_MODE_KEY) ||
-        setting.menuSetting.theme ||
-        darkMode
-      );
+      // 固定使用白天（浅色）主题，忽略本地缓存与菜单主题里的暗色值
+      if (state.darkMode !== ThemeEnum.LIGHT || localStorage.getItem(APP_DARK_MODE_KEY) !== ThemeEnum.LIGHT) {
+        return ThemeEnum.LIGHT;
+      }
+      return state.darkMode;
     },
 
     getBeforeMiniInfo(state): BeforeMiniState {
@@ -79,6 +76,12 @@ export const useAppStore = defineStore({
     },
 
     setDarkMode(mode: ThemeEnum): void {
+      // 强制只允许浅色主题，外部即使传入暗色也写回浅色
+      if (mode !== ThemeEnum.LIGHT) {
+        this.darkMode = ThemeEnum.LIGHT;
+        localStorage.setItem(APP_DARK_MODE_KEY, ThemeEnum.LIGHT);
+        return;
+      }
       this.darkMode = mode;
       localStorage.setItem(APP_DARK_MODE_KEY, mode);
     },
